@@ -1,12 +1,16 @@
-# Today4Tomorrow
+# ScrumMaster
 
 ## What This Is
 
-Today4Tomorrow là một personal dashboard platform dành cho cá nhân và gia đình, giúp quản lý các thông tin hằng ngày tại một nơi duy nhất. Hệ thống được xây dựng theo kiến trúc miniapp — mỗi tính năng là một module độc lập có thể mở rộng thêm theo thời gian.
+ScrumMaster là một core quản lý project tích hợp Jira Server/Data Center, dành cho Scrum Master
+quản lý công việc của team. Hệ thống đồng bộ dữ liệu board Scrum đang chạy từ Jira, cung cấp
+trang daily meeting hằng ngày, và phân tích tốc độ (velocity) cùng xu hướng burndown theo từng
+ngày trong sprint.
 
 ## Core Value
 
-Tất cả thông tin cá nhân quan trọng hằng ngày — chi tiêu, thói quen, thần số học — đều có thể truy cập và quản lý từ một nơi duy nhất, trên mọi thiết bị.
+Toàn bộ thông tin vận hành sprint — issue, tiến độ, daily standup, burndown, velocity — tập trung
+ở một nơi, lấy dữ liệu trực tiếp từ Jira qua REST API chính thức.
 
 ## Requirements
 
@@ -16,39 +20,35 @@ Tất cả thông tin cá nhân quan trọng hằng ngày — chi tiêu, thói q
 
 ### Active
 
-- [ ] Quản lý chi tiêu: ghi nhận thu/chi hằng ngày, phân loại, ngân sách tháng, báo cáo & phân tích xu hướng
-- [ ] Theo dõi thói quen: check-in hàng ngày, streak liên tiếp, báo cáo tiến độ theo tuần/tháng, nhắc nhở
-- [ ] Thần số học: lưu trữ các con số cá nhân, tính toán tự động từ ngày sinh, diễn giải & ý nghĩa từng con số
-- [ ] Kiến trúc miniapp mở rộng: hệ thống cho phép thêm các module mới dễ dàng
-- [ ] Hỗ trợ nhiều người dùng trong cùng gia đình
+- [x] Kết nối Jira Server/DC bằng Personal Access Token, kiểm tra trạng thái kết nối
+- [x] Đồng bộ board Scrum, sprint, issue (story points, trạng thái, người nhận)
+- [x] Trang daily meeting: ghi/lưu nội dung standup theo thành viên & theo ngày, xem lịch sử
+- [x] Burndown theo từng ngày trong sprint (thực tế vs lý tưởng)
+- [x] Velocity qua các sprint + velocity trung bình
+- [ ] Tái dựng burndown phản ánh scope change giữa sprint (qua changelog)
+- [ ] Xác thực người dùng / phân quyền nhiều team
 
 ### Out of Scope
 
-- Chat/nhắn tin real-time — không phải core value, độ phức tạp cao
-- Mobile app native (iOS/Android) — web-first, responsive cho mobile đã đủ
-- Tích hợp ngân hàng tự động — giai đoạn đầu nhập thủ công
-
-## Context
-
-- Người dùng hiện đang dùng nhiều app rời rạc, không customize được theo ý muốn
-- Cần chạy online (cloud) để truy cập từ bất kỳ thiết bị nào
-- Responsive đầy đủ: cả desktop lẫn mobile
-- Nhiều người trong gia đình cùng dùng → cần hệ thống tài khoản/phân quyền
+- Ghi ngược dữ liệu lên Jira (chỉ đọc ở phiên bản này)
+- Hỗ trợ Jira Cloud OAuth (hiện chỉ Server/DC + PAT)
 
 ## Constraints
 
-- **Platform**: Web app responsive — phải dùng được tốt trên cả mobile lẫn desktop
-- **Data**: Cloud-hosted — dữ liệu phải được lưu trực tuyến, accessible mọi nơi
-- **Architecture**: Miniapp pattern — mỗi tính năng là module độc lập, có thể thêm/bỏ mà không ảnh hưởng tổng thể
-- **Users**: Multi-user gia đình — cần auth, mỗi người có dữ liệu riêng
+- **Backend**: Python · FastAPI · SQLAlchemy
+- **Frontend**: React · TypeScript · Vite · Recharts
+- **Data**: PostgreSQL (chạy qua Docker), sẵn sàng deploy cloud
+- **Jira**: Server/Data Center, REST Agile API, xác thực PAT (bearer)
+- **Bảo mật**: PAT lưu trong `.env`, không commit
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Kiến trúc miniapp | Cho phép mở rộng linh hoạt, thêm module mới không phá vỡ cái cũ | — Pending |
-| Web-first responsive thay vì native app | Tiết kiệm chi phí phát triển, vẫn dùng được trên mobile | — Pending |
-| Multi-user với auth | Gia đình nhiều người dùng chung, cần phân tách dữ liệu | — Pending |
+| Dùng REST Agile API thay vì cào HTML | Ổn định, đúng dữ liệu sprint, không vi phạm điều khoản | Đã áp dụng |
+| FastAPI + React tách biệt | Backend xử lý đồng bộ/phân tích, frontend dashboard giàu biểu đồ | Đã áp dụng |
+| Burndown dựng từ resolutiondate | Cho dữ liệu thực tế ngay với sprint đang chạy, không cần chờ snapshot tích lũy | Đã áp dụng (v1, chưa tính scope change) |
+| Ghi snapshot mỗi lần sync | Làm nền cho burndown chính xác hơn về sau | Đã áp dụng |
 
 ---
-*Last updated: 2026-03-18 after initialization*
+*Last updated: 2026-05-27 — chuyển hướng dự án sang ScrumMaster (Jira integration)*

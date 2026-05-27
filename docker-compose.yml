@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: scrummaster-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scrummaster
+      POSTGRES_PASSWORD: scrummaster
+      POSTGRES_DB: scrummaster
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scrummaster"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
